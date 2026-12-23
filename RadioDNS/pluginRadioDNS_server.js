@@ -376,8 +376,11 @@ function extractProgrammes(xml, dateStr) {
     const blocks = xml.match(/<(?:\w+:)?programme\b[\s\S]*?<\/(?:\w+:)?programme>/gi) || [];
 
     return blocks.map(block => {
-        const name = extractTagNs(block, 'name') || extractTagNs(block, 'shortName')
-            || extractTagNs(block, 'mediumName') || extractTagNs(block, 'longName');
+        // Prefer the most descriptive name; shortName is limited to 8 characters.
+        // Nested <programmeEvent>s carry their own names, so leave them out here.
+        const ownXml = block.replace(/<(?:\w+:)?programmeEvent\b[\s\S]*?<\/(?:\w+:)?programmeEvent>/gi, '');
+        const name = extractTagNs(ownXml, 'longName') || extractTagNs(ownXml, 'mediumName')
+            || extractTagNs(ownXml, 'shortName') || extractTagNs(ownXml, 'name');
         const description = extractTagNs(block, 'shortDescription') || extractTagNs(block, 'longDescription');
 
         const timeTagMatch = block.match(/<(?:\w+:)?time\b[^>]*>/i);
